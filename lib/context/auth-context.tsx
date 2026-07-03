@@ -15,9 +15,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const restoreSession = async () => {
       try {
         const currentUser = await authService.getCurrentUser();
-        setUser(currentUser);
+        if (currentUser) {
+          setUser(currentUser);
+        }
       } catch (error) {
-        setUser(null);
+        console.error('Failed to restore session:', error);
       } finally {
         setLoading(false);
       }

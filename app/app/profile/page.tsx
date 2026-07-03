@@ -58,7 +58,7 @@ export default function ProfilePage() {
     },
     {
       label: 'Username',
-      value: user.username,
+      value: user.username || user.email,
       icon: User,
       copyable: true,
     },
@@ -102,7 +102,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-foreground">{user.name}</h2>
-              <p className="text-sm text-muted-foreground">@{user.username}</p>
+              <p className="text-sm text-muted-foreground">@{user.username || user.email}</p>
             </div>
           </div>
 

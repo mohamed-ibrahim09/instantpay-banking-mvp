@@ -1,33 +1,32 @@
-import { signIn, signUp, signOut, getCurrentUser } from 'aws-amplify/auth';
 import type { AuthUser } from '../types';
-import '../config/amplify';
 
-// Extract user attributes from Cognito user object
-function mapCognitoUserToAuthUser(cognitoUser: any): AuthUser {
-  return {
-    sub: cognitoUser.userId || cognitoUser.sub || '',
-    username: cognitoUser.username || '',
-    name: cognitoUser.signInDetails?.loginId || cognitoUser.attributes?.name || '',
-    email: cognitoUser.attributes?.email || '',
-    phoneNumber: cognitoUser.attributes?.phone_number || '',
-  };
-}
+// Mock authentication service with user profile
+const mockAuthUser: AuthUser = {
+  sub: 'us-east-1_t0iojwwU5:12345678-1234-1234-1234-123456789012',
+  username: 'john.doe',
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  phoneNumber: '+1 (555) 123-4567',
+};
 
 export const authService = {
   async login(username: string, password: string): Promise<AuthUser> {
-    try {
-      await signIn({
-        username,
-        password,
-      });
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 800));
 
-      // Retrieve current user with attributes
-      const cognitoUser = await getCurrentUser();
-      return mapCognitoUserToAuthUser(cognitoUser);
-    } catch (error: any) {
-      const message = error?.message || 'Sign in failed';
-      throw new Error(message);
+    if (!username || !password) {
+      throw new Error('Username and password are required');
     }
+
+    if (password.length < 6) {
+      throw new Error('Invalid credentials');
+    }
+
+    // Mock successful login - store token and user
+    localStorage.setItem('auth_token', 'mock_token_' + Date.now());
+    localStorage.setItem('user', JSON.stringify(mockAuthUser));
+
+    return mockAuthUser;
   },
 
   async register(
@@ -37,52 +36,59 @@ export const authService = {
     email: string,
     phoneNumber: string
   ): Promise<AuthUser> {
-    try {
-      await signUp({
-        username,
-        password,
-        options: {
-          userAttributes: {
-            email,
-            name,
-            phone_number: phoneNumber,
-          },
-        },
-      });
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-      return {
-        sub: '',
-        username,
-        name,
-        email,
-        phoneNumber,
-      };
-    } catch (error: any) {
-      const message = error?.message || 'Sign up failed';
-      throw new Error(message);
+    if (!username || !password || !name || !email) {
+      throw new Error('All required fields are needed');
     }
+
+    if (!email.includes('@')) {
+      throw new Error('Invalid email format');
+    }
+
+    if (password.length < 6) {
+      throw new Error('Password must be at least 6 characters');
+    }
+
+    // Mock successful registration
+    const newUser: AuthUser = {
+      sub: 'us-east-1_t0iojwwU5:' + Math.random().toString(36).substr(2, 9),
+      username,
+      name,
+      email,
+      phoneNumber,
+    };
+
+    localStorage.setItem('auth_token', 'mock_token_' + Date.now());
+    localStorage.setItem('user', JSON.stringify(newUser));
+
+    return newUser;
   },
 
   async logout(): Promise<void> {
-    try {
-      await signOut();
-    } catch (error: any) {
-      console.error('Logout error:', error);
-      // Continue logout even if there's an error
-    }
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user');
   },
 
   async getCurrentUser(): Promise<AuthUser | null> {
-    try {
-      const cognitoUser = await getCurrentUser();
-      if (!cognitoUser) {
+    // Check localStorage for existing session
+    const savedUser = localStorage.getItem('user');
+    const token = localStorage.getItem('auth_token');
+
+    if (savedUser && token) {
+      try {
+        return JSON.parse(savedUser);
+      } catch {
         return null;
       }
-      return mapCognitoUserToAuthUser(cognitoUser);
-    } catch (error) {
-      // User is not authenticated
-      return null;
     }
+
+    // Return mock user if no session (for demo purposes)
+    return mockAuthUser;
   },
 
   async refreshUser(): Promise<AuthUser | null> {
