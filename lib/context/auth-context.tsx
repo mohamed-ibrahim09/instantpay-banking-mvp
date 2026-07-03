@@ -41,29 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const user = await authService.register(name, email, password);
       setUser(user);
-      // Don't set user as authenticated yet - they need to verify email first
-      return user;
     } finally {
       setIsLoading(false);
-    }
-  }, []);
-
-  const confirmSignUp = useCallback(async (email: string, code: string) => {
-    setIsLoading(true);
-    try {
-      await authService.confirmSignUp(email, code);
-      // User is now confirmed, but not logged in yet
-      // They need to log in to set the authenticated state
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const resendConfirmationCode = useCallback(async (email: string) => {
-    try {
-      await authService.resendConfirmationCode(email);
-    } catch (error) {
-      throw error;
     }
   }, []);
 
@@ -83,8 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: user !== null,
     login,
     register,
-    confirmSignUp,
-    resendConfirmationCode,
     logout,
   };
 
