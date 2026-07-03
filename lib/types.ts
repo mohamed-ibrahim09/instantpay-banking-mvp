@@ -3,9 +3,12 @@ export interface User {
   name: string;
   email: string;
   phone: string;
-  avatar: string;
-  accountNumber: string;
-  routingNumber: string;
+  avatar?: string;
+  accountNumber?: string;
+  routingNumber?: string;
+  country?: string;
+  accountType?: string;
+  balance?: number;
 }
 
 export interface Account {
@@ -46,7 +49,9 @@ export interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<User>;
+  confirmSignUp: (email: string, code: string) => Promise<void>;
+  resendConfirmationCode: (email: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 

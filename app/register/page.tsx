@@ -32,7 +32,8 @@ export default function RegisterPage() {
 
     try {
       await register(name, email, password);
-      router.push('/app/dashboard');
+      // Redirect to verify account page with email as query param
+      router.push(`/verify-account?email=${encodeURIComponent(email)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {

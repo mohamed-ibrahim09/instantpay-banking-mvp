@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/auth-context';
 import { useAccount } from '@/lib/context/account-context';
 import { Card } from '@/components/ui/card';
@@ -16,8 +17,14 @@ import {
 } from 'lucide-react';
 
 export default function ProfilePage() {
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { account } = useAccount();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
+  };
 
   if (!user || !account) {
     return (
@@ -61,7 +68,7 @@ export default function ProfilePage() {
 
           {/* Action Button */}
           <Button
-            onClick={() => logout()}
+            onClick={handleLogout}
             variant="outline"
             className="border-destructive text-destructive hover:bg-destructive/10 w-full md:w-auto gap-2"
           >
