@@ -1,3 +1,12 @@
+// Cognito authenticated user data
+export interface AuthUser {
+  sub: string;
+  username: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -45,11 +54,18 @@ export interface Notification {
 }
 
 export interface AuthContextType {
-  user: User | null;
-  isLoading: boolean;
+  user: AuthUser | null;
+  loading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  refreshUser: () => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
+  register: (
+    username: string,
+    password: string,
+    name: string,
+    email: string,
+    phoneNumber: string
+  ) => Promise<void>;
   logout: () => Promise<void>;
 }
 

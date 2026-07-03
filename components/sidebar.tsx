@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/auth-context';
 import { useNotifications } from '@/lib/context/notification-context';
 import { Button } from '@/components/ui/button';
@@ -25,8 +25,18 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
 
   return (
     <div className="flex flex-col overflow-y-auto bg-sidebar">
@@ -42,14 +52,12 @@ export function Sidebar() {
       {user && (
         <div className="border-b border-sidebar-border px-6 py-4">
           <div className="flex items-center gap-3">
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="h-10 w-10 rounded-full object-cover"
-            />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-primary flex-shrink-0">
+              <User className="h-5 w-5 text-sidebar-primary-foreground" />
+            </div>
             <div className="flex-1 min-w-0">
               <p className="truncate text-sm font-medium text-sidebar-foreground">
-                {user.name}
+                {user.name || user.username}
               </p>
               <p className="truncate text-xs text-sidebar-foreground/60">
                 {user.email}
@@ -90,7 +98,7 @@ export function Sidebar() {
       {/* Logout Button */}
       <div className="border-t border-sidebar-border p-4">
         <Button
-          onClick={() => logout()}
+          onClick={handleLogout}
           variant="outline"
           className="w-full justify-start gap-2 border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent/50"
         >

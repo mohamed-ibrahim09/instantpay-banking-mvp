@@ -18,7 +18,7 @@ import {
 import { useState } from 'react';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { account, fetchAccount } = useAccount();
   const { transactions, fetchTransactions } = useTransactions();
   const [hideBalance, setHideBalance] = useState(false);
@@ -27,6 +27,17 @@ export default function DashboardPage() {
     fetchAccount();
     fetchTransactions();
   }, [fetchAccount, fetchTransactions]);
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-accent"></div>
+          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   const recentTransactions = transactions.slice(0, 5);
   const sentAmount = transactions
@@ -57,11 +68,12 @@ export default function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-3xl font-bold text-foreground">
-            Welcome, {user?.name}
+            Welcome, {user?.name || 'User'}
           </h1>
-          <p className="mt-1 text-muted-foreground">
-            Here&apos;s your account overview
-          </p>
+          <div className="mt-2 space-y-1 text-sm text-muted-foreground">
+            <p>Email: {user?.email || 'N/A'}</p>
+            <p>Phone: {user?.phoneNumber || 'N/A'}</p>
+          </div>
         </div>
         <Link href="/app/send">
           <Button className="w-full gap-2 bg-accent text-accent-foreground hover:bg-accent/90 md:w-auto">

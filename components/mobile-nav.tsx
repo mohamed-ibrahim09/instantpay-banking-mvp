@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/auth-context';
 import { useNotifications } from '@/lib/context/notification-context';
 import { Button } from '@/components/ui/button';
@@ -29,8 +29,18 @@ const navItems = [
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
 
   return (
     <div className="bg-card">
@@ -56,16 +66,14 @@ export function MobileNav() {
           {user && (
             <div className="border-b border-border px-4 py-3">
               <div className="flex items-center gap-3">
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="h-10 w-10 rounded-full object-cover"
-                />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {user.name}
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary flex-shrink-0">
+                  <User className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground truncate">
+                    {user.name || user.username}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground truncate">
                     {user.email}
                   </p>
                 </div>
@@ -106,7 +114,7 @@ export function MobileNav() {
           <div className="border-t border-border px-2 py-2">
             <Button
               onClick={() => {
-                logout();
+                handleLogout();
                 setOpen(false);
               }}
               variant="outline"

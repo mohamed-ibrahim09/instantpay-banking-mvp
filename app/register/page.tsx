@@ -31,9 +31,11 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      await register(name, email, password);
-      // Redirect to verify account page with email as query param
-      router.push(`/verify-account?email=${encodeURIComponent(email)}`);
+      const username = email; // Use email as username for Cognito
+      const phoneNumber = ''; // Optional field
+      await register(username, password, name, email, phoneNumber);
+      // Registration successful, redirect to login
+      router.push('/login');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {

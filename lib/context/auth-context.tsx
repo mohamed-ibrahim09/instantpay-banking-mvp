@@ -1,65 +1,87 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
-import type { User, AuthContextType } from '../types';
+import type { AuthUser, AuthContextType } from '../types';
 import { authService } from '../services/auth-service';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on mount
+  // Restore session on mount
   useEffect(() => {
-    const checkAuth = async () => {
+    const restoreSession = async () => {
       try {
         const currentUser = await authService.getCurrentUser();
         setUser(currentUser);
       } catch (error) {
         setUser(null);
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     };
 
-    checkAuth();
+    restoreSession();
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    setIsLoading(true);
+  const login = useCallback(async (username: string, password: string) => {
+    setLoading(true);
     try {
-      const user = await authService.login(email, password);
-      setUser(user);
+      const authUser = await authService.login(username, password);
+      setUser(authUser);
+    } catch (error) {
+      setUser(null);
+      throw error;
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      const user = await authService.register(name, email, password);
-      setUser(user);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const register = useCallback(
+    async (username: string, password: string, name: string, email: string, phoneNumber: string) => {
+      setLoading(true);
+      try {
+        const authUser = await authService.register(username, password, name, email, phoneNumber);
+        setUser(authUser);
+      } catch (error) {
+        setUser(null);
+        throw error;
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   const logout = useCallback(async () => {
-    setIsLoading(true);
+    setLoading(true);
     try {
       await authService.logout();
       setUser(null);
+    } catch (error) {
+      console.error('Logout error:', error);
+      setUser(null);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
+    }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const refreshedUser = await authService.refreshUser();
+      setUser(refreshedUser);
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
     }
   }, []);
 
   const value: AuthContextType = {
     user,
-    isLoading,
+    loading,
     isAuthenticated: user !== null,
+    refreshUser,
     login,
     register,
     logout,
